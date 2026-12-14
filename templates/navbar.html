@@ -1,41 +1,4 @@
 {% load static %}
-
-<header class="header">
-  <div class="container container--narrow">
-    <a href="{% url 'profiles' %}" class="header__logo">
-      <img src="{% static 'images/logo.svg' %}" alt="DevSearch Logo" />
-    </a>
-    <nav class="header__nav">
-      <input type="checkbox" id="responsive-menu" />
-      <label for="responsive-menu" class="toggle-menu">
-        <span>Menu</span>
-        <div class="toggle-menu__lines"></div>
-      </label>
-      <ul class="header__menu">
-        <li class="header__menuItem">
-          <a href="{% url 'profiles' %}">Developers</a>
-        </li>
-        <li class="header__menuItem">
-          <a href="{% url 'projects' %}">Projects</a>
-        </li>
-
-
-        {% if request.user.is_authenticated %}
-        <li class="header__menuItem"><a href="{% url 'inbox' %}">Inbox</a></li>
-
-        <li class="header__menuItem">
-          <a href="{% url 'account' %}">Account</a>
-        </li>
-
-        <li class="header__menuItem">
-          <a href="{% url 'logout' %}" class="btn btn--sub">Logout</a>
-        </li>
-        {% else %}
-        <li class="header__menuItem">
-          <a href="{% url 'login' %}" class="btn btn--sub">Login/Sign Up</a>
-        </li>
-        {% endif %}
-      </ul>
-    </nav>
-  </div>
-</header>
+<header class="ds-header"><div class="ds-nav">
+<a href="{% url 'profiles' %}" class="ds-brand"><span class="ds-brand-mark">&lt;/&gt;</span> dev<span>search.</span></a>
+<nav aria-label="Main navigation"><a href="{% url 'profiles' %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Developers</a><a href="{% url 'projects' %}" {% if '/projects/' in request.path %}aria-current="page"{% endif %}>Projects</a>{% if request.user.is_authenticated %}<a href="{% url 'inbox' %}">Inbox</a><a href="{% url 'account' %}">Account</a><a class="ds-button ds-button--outline" href="{% url 'logout' %}">Sign out</a>{% else %}<a class="ds-login" href="{% url 'login' %}">Sign in</a><a class="ds-button" href="{% url 'register' %}">Join community</a>{% endif %}</nav></div></header>

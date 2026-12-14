@@ -1,7 +1,4 @@
-from ctypes.wintypes import tagMSG
-from turtle import title
-from unittest import result
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, get_object_or_404
 from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -21,26 +18,32 @@ def projects(request):
         "projects": projects,
         "search_query": search_query,
         "custom_range": custom_range,
+        "popular_tags": ["React","Python","Django","TypeScript","Three.js","SQL"],
     }
     return render(request, "projects/projects.html", context)
 
 
 def project(request, pk):
 
-    projectObj = Project.objects.get(id=pk)
+    projectObj = get_object_or_404(Project,id=pk)
     form = ReviewForm()
 
     if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect("login")
+        profile = request.user.profile
+        if projectObj.owner == profile or profile.id in projectObj.reviewer:
+            messages.error(request, "This project cannot be reviewed twice or by its author.")
+            return redirect("project",pk=projectObj.id)
         form = ReviewForm(request.POST)
-        review = form.save(commit=False)
-        review.project = projectObj
-        review.owner = request.user.profile
-        review.save()
-        messages.success(request, "Your review was successfully submitted!")
-
-        projectObj.getVoteCount
-
-        return redirect("project", pk=projectObj.id)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.project = projectObj
+            review.owner = profile
+            review.save()
+            projectObj.getVoteCount
+            messages.success(request, "Your review was successfully submitted!")
+            return redirect("project",pk=projectObj.id)
 
     return render(
         request,

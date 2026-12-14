@@ -13,4 +13,7 @@ from django.core.wsgi import get_wsgi_application
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'devsearch.settings')
 
+if os.environ.get("PORTFOLIO_DEMO") == "1":
+    from devsearch.portfolio_demo import bootstrap
+    bootstrap()
 application = get_wsgi_application()

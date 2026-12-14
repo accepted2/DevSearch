@@ -1,4 +1,5 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -26,7 +27,8 @@ def loginUser(request):
 
         if user is not None:
             login(request, user)
-            return redirect(request.GET["next"] if "next" in request.GET else "account")
+            next_url = request.GET.get("next","")
+            return redirect(next_url if url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()) else "account")
         else:
             messages.error(request, "Username OR password is incorrect")
     return render(request, "users/login_register.html")
@@ -70,13 +72,14 @@ def profiles(request):
         "profiles": profiles,
         "search_query": search_query,
         "custom_range": custom_range,
+        "popular_skills": ["React","Python","Django","TypeScript","Three.js","Playwright"],
     }
     return render(request, "users/profiles.html", context)
 
 
 def userProfile(request, pk):
 
-    profile = Profile.objects.get(id=pk)
+    profile = get_object_or_404(Profile,id=pk)
     topSkills = profile.skill_set.exclude(description__exact="")  # type: ignore
     otherSkills = profile.skill_set.filter(description="")  # type: ignore
     context = {

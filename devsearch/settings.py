@@ -228,3 +228,27 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Isolated demo mode: no old user records, real mail or historical database.
+PORTFOLIO_DEMO = os.environ.get("PORTFOLIO_DEMO") == "1"
+if PORTFOLIO_DEMO:
+    import secrets
+    DEBUG = False
+    SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_urlsafe(48)
+    SIMPLE_JWT["SIGNING_KEY"] = SECRET_KEY
+    ALLOWED_HOSTS = ["localhost","127.0.0.1","devsearch-24go.onrender.com"]
+    if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+        ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+    DATABASES = {"default":{"ENGINE":"django.db.backends.sqlite3",
+                            "NAME": BASE_DIR / "portfolio-demo.sqlite3",
+                            "OPTIONS":{"timeout":20}}}
+    STATIC_URL = "/static/"
+    WHITENOISE_USE_FINDERS = True
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    CORS_ALLOW_ALL_ORIGINS = False
+    TEMPLATES[0]["OPTIONS"]["context_processors"].append("devsearch.portfolio_demo.context")
+    if os.environ.get("RENDER"):
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO","https")
+        SESSION_COOKIE_SECURE = True
+        CSRF_COOKIE_SECURE = True
+        CSRF_TRUSTED_ORIGINS = ["https://devsearch-24go.onrender.com"]

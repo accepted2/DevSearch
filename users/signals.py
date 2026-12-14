@@ -16,6 +16,8 @@ def createProfile(sender, instance, created, **kwargs):
             user=user, username=user.username, email=user.email, name=user.first_name
         )
 
+        if getattr(settings,"PORTFOLIO_DEMO",False):
+            return  # Demo accounts do not send real emails or log activation tokens.
         subject = "Welcome to DevSearch"
         message = "We are glad you here!"
 

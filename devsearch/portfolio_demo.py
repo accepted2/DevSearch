@@ -64,7 +64,41 @@ def bootstrap():
             assert client.get(reverse("projects"),{"search_query":"React"}).status_code==200
             assert client.get(reverse("user-profile",args=[Profile.objects.filter(username__startswith="demo-").first().id])).status_code==200
             assert client.get(reverse("project",args=[Project.objects.filter(owner__username__startswith="demo-").first().id])).status_code==200
-        print("DEVSEARCH_DEMO_HTTP_OK")
+            assert client.get(reverse("login")).status_code==200
+            assert client.get(reverse("register")).status_code==200
+            from django.contrib.auth import get_user_model
+            from django.db import transaction
+            from users.models import Skill,Message
+            import uuid
+            with transaction.atomic():
+                try:
+                    username="smoke-"+uuid.uuid4().hex[:12]
+                    User=get_user_model()
+                    user=User.objects.create_user(username=username,first_name="Smoke Test",email=username+"@example.invalid",password=None)
+                    client.force_login(user)
+                    profile=user.profile
+                    assert client.get(reverse("account")).status_code==200
+                    assert client.get(reverse("edit-account")).status_code==200
+                    assert client.get(reverse("inbox")).status_code==200
+                    assert client.post(reverse("create-skill"),{"name":"Smoke skill","description":"Test only"}).status_code==302
+                    assert Skill.objects.filter(owner=profile,name="Smoke skill").exists()
+                    assert client.get(reverse("create-project")).status_code==200
+                    assert client.post(reverse("create-project"),{"title":"Smoke project","description":"Test only","newtags":"React, Python","demo_link":"","source_link":""}).status_code==302
+                    project=Project.objects.get(owner=profile,title="Smoke project")
+                    assert project.tags.count()==2
+                    assert client.get(reverse("project",args=[project.pk])).status_code==200
+                    recipient=Profile.objects.filter(username__startswith="demo-").first()
+                    assert client.get(reverse("create-message",args=[recipient.pk])).status_code==200
+                    assert client.post(reverse("create-message",args=[recipient.pk]),{"subject":"Smoke","body":"Test only"}).status_code==302
+                    message=Message.objects.get(sender=profile,recipient=recipient,subject="Smoke")
+                    assert client.get(reverse("message",args=[message.pk])).status_code==404
+                    demo_project=Project.objects.filter(owner=recipient).first()
+                    assert client.post(reverse("project",args=[demo_project.pk]),{"value":"up","body":"Smoke review"}).status_code==302
+                    demo_project.refresh_from_db();assert demo_project.vote_total==1
+                    print("DEVSEARCH_WORKSPACE_FLOW_OK",flush=True)
+                finally:
+                    transaction.set_rollback(True)
+        print("DEVSEARCH_DEMO_HTTP_OK",flush=True)
 
 def public_image(request, filename):
     # Only serve raster images explicitly attached to a public profile or project.

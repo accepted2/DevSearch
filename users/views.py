@@ -144,7 +144,7 @@ def createSkill(request):
 @login_required(login_url="login")
 def updateSkill(request, pk):
     profile = request.user.profile
-    skill = profile.skill_set.get(id=pk)
+    skill = get_object_or_404(profile.skill_set,id=pk)
     form = SkillForm(instance=skill)
 
     if request.method == "POST":
@@ -162,7 +162,7 @@ def updateSkill(request, pk):
 @login_required(login_url="login")
 def deleteSkill(request, pk):
     profile = request.user.profile
-    skill = profile.skill_set.get(id=pk)
+    skill = get_object_or_404(profile.skill_set,id=pk)
     if request.method == "POST":
         skill.delete()
         messages.success(request, "Skill was deleted successfully")

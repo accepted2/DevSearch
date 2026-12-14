@@ -82,7 +82,7 @@ def createProject(request):
 def updateProject(request, pk):
     profile = request.user.profile
 
-    project = profile.project_set.get(id=pk)
+    project = get_object_or_404(profile.project_set,id=pk)
     form = ProjectForm(instance=project)
 
     if request.method == "POST":
@@ -107,7 +107,7 @@ def updateProject(request, pk):
 @login_required(login_url="login")
 def deleteProject(request, pk):
     profile = request.user.profile
-    project = profile.project_set.get(id=pk)
+    project = get_object_or_404(profile.project_set,id=pk)
     print(project)
     if request.method == "POST":
         project.delete()

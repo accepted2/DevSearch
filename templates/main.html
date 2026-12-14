@@ -55,6 +55,7 @@
 
   {% block content %}
   {% endblock content %}
+  <footer class="ds-footer"><a href="{% url 'profiles' %}">devsearch.</a><span>Discover developers and their work.</span><nav><a href="{% url 'profiles' %}">Developers</a><a href="{% url 'projects' %}">Projects</a></nav>{% if portfolio_demo %}<small>Fictional demo content · isolated SQLite database.</small>{% endif %}</footer>
 </body>
 
 <script src="{% static 'uikit/app.js' %}"></script>

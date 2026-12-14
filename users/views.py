@@ -131,7 +131,7 @@ def createSkill(request):
         if form.is_valid():
             skill = form.save(commit=False)
             skill.owner = profile
-            form.save()
+            skill.save()
             messages.success(request, "Skill was added successfully")
 
             return redirect("account")
@@ -190,7 +190,7 @@ def inbox(request):
 def viewMessage(request, pk):
 
     profile = request.user.profile
-    message = profile.messages.get(id=pk)
+    message = get_object_or_404(profile.messages,id=pk)
     if message.is_read == False:
         message.is_read = True
         message.save()
@@ -200,7 +200,7 @@ def viewMessage(request, pk):
 
 
 def createMessage(request, pk):
-    recipient = Profile.objects.get(id=pk)
+    recipient = get_object_or_404(Profile,id=pk)
     form = MessageForm()
 
     try:

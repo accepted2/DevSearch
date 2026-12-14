@@ -15,7 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from .portfolio_demo import demo_image
+from .portfolio_demo import demo_image, public_image
 from django.urls import path,include
 
 from django.conf import settings
@@ -26,6 +26,7 @@ from django.contrib.auth import views as auth_views  # type: ignore
 
 urlpatterns = [
     path('media/demo/<str:filename>', demo_image, name='demo_image'),
+    path('media/<path:filename>', public_image, name='public_image'),
 	path('admin/', admin.site.urls),
     path('projects/', include('projects.urls')),
     path('', include('users.urls')),

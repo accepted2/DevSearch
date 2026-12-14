@@ -65,3 +65,28 @@ def bootstrap():
             assert client.get(reverse("user-profile",args=[Profile.objects.filter(username__startswith="demo-").first().id])).status_code==200
             assert client.get(reverse("project",args=[Project.objects.filter(owner__username__startswith="demo-").first().id])).status_code==200
         print("DEVSEARCH_DEMO_HTTP_OK")
+
+def public_image(request, filename):
+    # Only serve raster images explicitly attached to a public profile or project.
+    from pathlib import Path
+    from django.conf import settings
+    from django.http import FileResponse,Http404
+    from users.models import Profile
+    from projects.models import Project
+    from django.templatetags.static import static
+    from django.shortcuts import redirect
+    if not getattr(settings,"PORTFOLIO_DEMO",False):
+        raise Http404
+    if filename=="profiles/user-default.png":
+        return redirect(static("images/profiles/user-default.png"))
+    if filename=="default.jpg":
+        return redirect(static("images/default.jpg"))
+    root=Path(settings.MEDIA_ROOT).resolve()
+    path=(root/filename).resolve()
+    if not path.is_relative_to(root) or path.suffix.lower() not in {".jpg",".jpeg",".png",".webp",".gif"} or not path.is_file():
+        raise Http404
+    if not (Profile.objects.filter(profile_image=filename).exists() or Project.objects.filter(featured_image=filename).exists()):
+        raise Http404
+    response=FileResponse(path.open("rb"))
+    response["X-Content-Type-Options"]="nosniff"
+    return response
